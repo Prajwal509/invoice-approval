@@ -1,0 +1,19 @@
+[project]
+name = "invoice-approval"
+version = "0.1.0"
+description = "Learning project: upload, match and approve invoices"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168.4",
+    "uvicorn>=0.58.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]  # puts the project root on sys.path
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.2",
+    "pytest>=9.2.0",
+]
