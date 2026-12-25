@@ -5,6 +5,8 @@ description = "Learning project: upload, match and approve invoices"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.168.4",
+    "psycopg[binary]>=3.3.11",
+    "sqlalchemy>=2.1.10",
     "uvicorn>=0.58.0",
 ]
 
