@@ -22,3 +22,7 @@
 - Why sort by created_at and then by id? --> To get the latest data first, also id acts as a unique sorter.
 - Why does a missing bill return 404, but an empty list return 200? --> /invoices/999 asks for one specific bill that does not exist, while an empty list is a valid answer meaning no invoice exists for the page asked.
 - Why do invoice_id and offset have a maximum value? --> Python int has no size limit but Postgres integers do, so a bigger number would crash the query and return 500 instead of 422.
+
+## Task 5
+
+- Why is the date rule in the schema, but the duplicate rule in the database? --> The schema is a gatekeeper that sees only the request, which is enough to compare two dates, but a duplicate depends on the bills already saved, and only the database can check that safely when two requests arrive together.

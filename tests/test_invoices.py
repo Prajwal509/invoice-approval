@@ -73,3 +73,23 @@ def test_list_skips_newest_and_keeps_order(client):
 
     assert response.status_code == 200
     assert numbers == ["002", "001"]
+
+
+def test_due_date_before_invoice_date_returns_422(client):
+    response = client.post("/invoices", json={**INVOICE, "due_date": "2026-11-30"})
+
+    assert response.status_code == 422
+
+
+def test_missing_vendor_returns_422(client):
+    bill = {key: value for key, value in INVOICE.items() if key != "vendor"}
+
+    response = client.post("/invoices", json=bill)
+
+    assert response.status_code == 422
+
+
+def test_due_date_on_invoice_date_returns_201(client):
+    response = client.post("/invoices", json={**INVOICE, "due_date": "2026-12-01"})
+
+    assert response.status_code == 201
