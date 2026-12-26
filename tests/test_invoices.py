@@ -55,3 +55,21 @@ def test_huge_id_returns_422(client):
     response = client.get("/invoices/99999999999")
 
     assert response.status_code == 422
+
+
+def test_no_bill_returns_200(client):
+    response = client.get("/invoices")
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_list_skips_newest_and_keeps_order(client):
+    for number in ["001", "002", "003"]:
+        client.post("/invoices", json={**INVOICE, "invoice_number": number})
+
+    response = client.get("/invoices?limit=2&offset=1")
+    numbers = [invoice["invoice_number"] for invoice in response.json()]
+
+    assert response.status_code == 200
+    assert numbers == ["002", "001"]
