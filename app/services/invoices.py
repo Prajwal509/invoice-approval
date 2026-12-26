@@ -16,3 +16,6 @@ def create_invoice(session: Session, data: InvoiceCreate) -> Invoice:
         session.rollback()
         raise DuplicateInvoiceError from error
     return invoice
+
+def get_invoice(session: Session, invoice_id: int) -> Invoice | None:
+    return session.get(Invoice, invoice_id)
