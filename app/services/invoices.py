@@ -1,0 +1,18 @@
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.models.invoice import Invoice
+from app.schemas.invoice import InvoiceCreate
+
+class DuplicateInvoiceError(Exception):
+    pass
+
+def create_invoice(session: Session, data: InvoiceCreate) -> Invoice:
+    invoice = Invoice(**data.model_dump())
+    session.add(invoice)
+    try: 
+        session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        raise DuplicateInvoiceError from error
+    return invoice
