@@ -7,7 +7,7 @@ from app.models.user import User
 from app.schemas.user import UserCreate
 
 
-class DuplicateEmailError(Exception):
+class DuplicateUserError(Exception):
     pass
 
 
@@ -21,5 +21,5 @@ def create_user(session: Session, data: UserCreate) -> User:
         session.commit()
     except IntegrityError as error:
         session.rollback()
-        raise DuplicateEmailError from error
+        raise DuplicateUserError from error
     return user
