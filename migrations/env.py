@@ -2,7 +2,7 @@ from alembic import context
 from sqlalchemy import create_engine
 
 from app.config import settings
-from app.models import invoice  # noqa: F401  (importing it registers the table on Base)
+from app.models import invoice, user  # noqa: F401  (importing it registers the table on Base)
 from app.models.base import Base
 
 # Alembic compares these tables with the real database.
