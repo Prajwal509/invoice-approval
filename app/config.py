@@ -1,9 +1,10 @@
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
 
 class Settings(BaseSettings):
-    """Reads the POSTGRES_* values from .env."""
+    """Reads the settings from .env."""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
@@ -12,6 +13,9 @@ class Settings(BaseSettings):
     postgres_db: str
     postgres_host: str = "localhost"
     postgres_port: int = 5432
+
+    secret_key: str = Field(min_length=32)  # signs login tokens
+    token_minutes: int = 60
 
     @property
     def database_url(self) -> URL:

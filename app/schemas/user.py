@@ -25,3 +25,13 @@ class UserRead(BaseModel):
     id: int
     email: Email
     created_at: datetime
+
+
+class LoginRequest(BaseModel):
+    email: Email
+    password: str = Field(max_length=128)
+
+
+class TokenRead(BaseModel):
+    access_token: str
+    token_type: str
