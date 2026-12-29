@@ -17,17 +17,22 @@ def create_invoice(session: Session, data: InvoiceCreate, user_id: int) -> Invoi
         session.commit()
     except IntegrityError as error:
         session.rollback()
-        raise DuplicateInvoiceError from error
+        if error.orig.diag.constraint_name == "invoices_vendor_invoice_number_key":
+            raise DuplicateInvoiceError from error
+        raise
     return invoice
 
 
-def get_invoice(session: Session, invoice_id: int) -> Invoice | None:
-    return session.get(Invoice, invoice_id)
+def get_invoice(session: Session, invoice_id: int, user_id: int) -> Invoice | None:
+    return session.scalar(
+        select(Invoice).where(Invoice.id == invoice_id, Invoice.uploaded_by == user_id)
+    )
 
 
-def list_invoices(session: Session, limit: int, offset: int) -> list[Invoice]:
+def list_invoices(session: Session, limit: int, offset: int, user_id: int) -> list[Invoice]:
     query = (
         select(Invoice)
+        .where(Invoice.uploaded_by == user_id)
         .order_by(Invoice.created_at.desc(), Invoice.id.desc())
         .limit(limit)
         .offset(offset)

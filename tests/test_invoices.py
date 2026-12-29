@@ -1,3 +1,10 @@
+import pytest
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.schemas.invoice import InvoiceCreate
+from app.services.invoices import create_invoice
+
 INVOICE = {
     "vendor": "Acme",
     "invoice_number": "001",
@@ -99,3 +106,29 @@ def test_create_invoice_without_token_returns_401(client):
     response = client.post("/invoices", json=INVOICE)
 
     assert response.status_code == 401
+
+
+def test_list_shows_only_own_bills(priya, rahul):
+    priya.post("/invoices", json=INVOICE)
+
+    rahul_list = rahul.get("/invoices").json()
+    priya_list = priya.get("/invoices").json()
+
+    assert rahul_list == []
+    assert len(priya_list) == 1
+
+
+def test_other_users_bill_returns_404(priya, rahul):
+    priya_post = priya.post("/invoices", json=INVOICE)
+
+    rahul_get = rahul.get(f"/invoices/{priya_post.json()["id"]}")
+    priya_get = priya.get(f"/invoices/{priya_post.json()["id"]}")
+
+    assert rahul_get.status_code == 404
+    assert priya_get.status_code == 200
+
+
+def test_unknown_owner_is_not_called_a_duplicate(client,engine):
+    with Session(engine) as session:
+        with pytest.raises(IntegrityError):
+            create_invoice(session, InvoiceCreate(**INVOICE), user_id=999)
