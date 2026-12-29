@@ -39,3 +39,21 @@ def client(engine):
     app.dependency_overrides[get_session] = get_test_session
     yield TestClient(app)
     app.dependency_overrides.clear()
+
+
+def log_in(client, email):
+    """Signs up a user and returns a client that sends their token every time."""
+    user = {"email": email, "password": "testpassword"}
+    client.post("/users", json=user)
+    token = client.post("/login", json=user).json()["access_token"]
+    return TestClient(app, headers={"Authorization": f"Bearer {token}"})
+
+
+@pytest.fixture
+def priya(client):
+    return log_in(client, "priya@mail.com")
+
+
+@pytest.fixture
+def rahul(client):
+    return log_in(client, "rahul@mail.com")

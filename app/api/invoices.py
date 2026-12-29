@@ -6,13 +6,15 @@ from sqlalchemy.orm import Session
 from app.db import get_session
 from app.schemas.invoice import InvoiceCreate, InvoiceRead
 from app.services.invoices import DuplicateInvoiceError, create_invoice, get_invoice, list_invoices
+from app.models.user import User
+from app.api.deps import get_current_user
 
 router = APIRouter()
 
 @router.post("/invoices", status_code=201, response_model=InvoiceRead)
-def post_invoice(data: InvoiceCreate, session: Session = Depends(get_session)):
+def post_invoice(data: InvoiceCreate, session: Session = Depends(get_session), user: User = Depends(get_current_user)):
     try:
-        return create_invoice(session, data)
+        return create_invoice(session, data, user.id)
     except DuplicateInvoiceError:
         raise HTTPException(status_code=409, detail="This invoice already exists")
 
