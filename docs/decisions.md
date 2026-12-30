@@ -29,8 +29,10 @@
 
 ## Task 6
 
-- Why save a password hash instead of the password? --> A hash can't be turned back into the password, so someone who steals the database can't use it to log in here or on other sites.
+- Why save a password hash instead of the password? --> A hash can't be turned back into the password, and because ours is slow and salted, a thief who steals the database can't guess passwords quickly.
 - Why do a wrong password and an unknown email get the same reply? --> Different messages or reply times would let a stranger find out which emails have an account.
 - Why does a token expire? --> Anyone holding a token can use it, so a stolen one should stop working after an hour.
 - Why does the app fill in uploaded_by from the token? --> If the user sent it, they could upload bills in someone else's name.
 - Why does another user's bill return 404 and not 403? --> 403 would confirm that the bill exists, which is already information the user should not have.
+- Why does create_invoice check the name of the broken rule? --> Only the vendor and invoice_number rule means a duplicate; before this, a missing owner was also reported as "already exists".
+- Why accept that a 409 reveals another user's bill exists? --> Paying the same bill twice is worse than a colleague learning that it is already in the system.
